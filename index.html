@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>전기장판 시뮬레이션</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app">
+        <div class="ambient-glow" id="ambientGlow"></div>
+
+        <button class="theme-toggle" id="themeToggle" aria-label="테마 변경">
+            <span id="themeIcon">🌙</span>
+        </button>
+
+        <header class="header">
+            <h1>🔌 전기장판 시뮬레이션</h1>
+        </header>
+
+        <main class="main-content">
+            <div class="blanket-area">
+                <div class="blanket" id="blanket">
+                    <div class="heat-overlay" id="heatOverlay"></div>
+
+                    <svg class="cat" id="catSvg" data-step="0" viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Shadow under cat -->
+                        <ellipse class="cat-shadow" cx="195" cy="225" rx="135" ry="11" fill="rgba(0,0,0,0.06)"/>
+
+                        <!-- Tail -->
+                        <path class="cat-tail" d="M318,152 C342,130 355,98 342,72 C335,56 320,52 316,65 C312,78 318,105 325,130 C328,140 322,150 318,152Z" fill="#b8b0a5"/>
+                        <path d="M342,72 C338,63 330,58 324,62" fill="none" stroke="#a8a098" stroke-width="1.8" stroke-linecap="round" opacity="0.3"/>
+                        <path d="M330,85 C326,78 322,76 318,80" fill="none" stroke="#a8a098" stroke-width="1.5" stroke-linecap="round" opacity="0.25"/>
+
+                        <!-- Body -->
+                        <path class="cat-body" d="M82,168 C70,154 66,134 82,118 C102,98 155,90 210,88 C268,86 315,95 330,115 C340,128 342,152 332,170 C320,190 278,202 222,205 C165,208 108,196 82,168Z" fill="#bcb4a8"/>
+
+                        <!-- Body fur stripes -->
+                        <path d="M145,100 Q160,92 175,100" fill="none" stroke="#a8a098" stroke-width="2.2" stroke-linecap="round" opacity="0.3"/>
+                        <path d="M185,96 Q200,88 215,96" fill="none" stroke="#a8a098" stroke-width="2.2" stroke-linecap="round" opacity="0.3"/>
+                        <path d="M225,100 Q240,92 255,100" fill="none" stroke="#a8a098" stroke-width="2.2" stroke-linecap="round" opacity="0.3"/>
+                        <path d="M265,106 Q275,99 285,107" fill="none" stroke="#a8a098" stroke-width="2" stroke-linecap="round" opacity="0.25"/>
+
+                        <!-- Belly highlight -->
+                        <ellipse cx="200" cy="182" rx="75" ry="18" fill="#ccc5b8" opacity="0.35"/>
+
+                        <!-- Back paw -->
+                        <path d="M280,200 C268,200 260,194 260,186 C260,178 268,173 280,173 C292,173 300,178 300,186 C300,194 292,200 280,200Z" fill="#b0a8a0"/>
+                        <ellipse cx="280" cy="196" rx="7" ry="3.8" fill="#dca8a8" opacity="0.5"/>
+                        <circle cx="273" cy="191" r="2.5" fill="#dca8a8" opacity="0.4"/>
+                        <circle cx="280" cy="189" r="2.5" fill="#dca8a8" opacity="0.4"/>
+                        <circle cx="287" cy="191" r="2.5" fill="#dca8a8" opacity="0.4"/>
+
+                        <!-- Front paw left -->
+                        <path class="cat-paw-fl" d="M76,202 C64,202 56,196 56,187 C56,178 64,173 76,173 C88,173 96,178 96,187 C96,196 88,202 76,202Z" fill="#b0a8a0"/>
+                        <ellipse cx="76" cy="197" rx="7" ry="4" fill="#dca8a8" opacity="0.55"/>
+                        <circle cx="68" cy="192" r="2.5" fill="#dca8a8" opacity="0.4"/>
+                        <circle cx="76" cy="190" r="2.5" fill="#dca8a8" opacity="0.4"/>
+                        <circle cx="84" cy="192" r="2.5" fill="#dca8a8" opacity="0.4"/>
+
+                        <!-- Front paw right -->
+                        <path class="cat-paw-fr" d="M118,205 C106,205 98,199 98,190 C98,181 106,176 118,176 C130,176 138,181 138,190 C138,199 130,205 118,205Z" fill="#b0a8a0"/>
+                        <ellipse cx="118" cy="200" rx="7" ry="4" fill="#dca8a8" opacity="0.55"/>
+                        <circle cx="110" cy="195" r="2.5" fill="#dca8a8" opacity="0.4"/>
+                        <circle cx="118" cy="193" r="2.5" fill="#dca8a8" opacity="0.4"/>
+                        <circle cx="126" cy="195" r="2.5" fill="#dca8a8" opacity="0.4"/>
+
+                        <!-- Head -->
+                        <circle class="cat-head" cx="100" cy="100" r="50" fill="#bcb4a8"/>
+
+                        <!-- Forehead fur markings -->
+                        <path d="M82,65 Q92,57 102,65" fill="none" stroke="#a8a098" stroke-width="2.2" stroke-linecap="round" opacity="0.28"/>
+                        <path d="M90,60 Q100,53 110,60" fill="none" stroke="#a8a098" stroke-width="2" stroke-linecap="round" opacity="0.22"/>
+
+                        <!-- Cheek fluff -->
+                        <path d="M52,110 C56,116 62,114 65,110" fill="none" stroke="#ccc5b8" stroke-width="2" stroke-linecap="round" opacity="0.3"/>
+                        <path d="M48,105 C50,110 56,109 58,105" fill="none" stroke="#ccc5b8" stroke-width="1.5" stroke-linecap="round" opacity="0.25"/>
+                        <path d="M135,110 C138,116 144,114 148,110" fill="none" stroke="#ccc5b8" stroke-width="2" stroke-linecap="round" opacity="0.3"/>
+                        <path d="M142,105 C144,110 150,109 152,105" fill="none" stroke="#ccc5b8" stroke-width="1.5" stroke-linecap="round" opacity="0.25"/>
+
+                        <!-- Left ear -->
+                        <path d="M60,72 L44,28 L85,62" fill="#bcb4a8"/>
+                        <path d="M62,68 L48,32 L82,60" fill="#edb8c0"/>
+                        <path d="M64,62 L54,42" fill="none" stroke="#d4c8c0" stroke-width="1.5" stroke-linecap="round" opacity="0.35"/>
+                        <path d="M68,60 L60,45" fill="none" stroke="#d4c8c0" stroke-width="1.2" stroke-linecap="round" opacity="0.25"/>
+
+                        <!-- Right ear -->
+                        <path d="M115,62 L156,28 L140,72" fill="#bcb4a8"/>
+                        <path d="M118,60 L152,32 L138,68" fill="#edb8c0"/>
+                        <path d="M136,62 L146,42" fill="none" stroke="#d4c8c0" stroke-width="1.5" stroke-linecap="round" opacity="0.35"/>
+                        <path d="M132,60 L140,45" fill="none" stroke="#d4c8c0" stroke-width="1.2" stroke-linecap="round" opacity="0.25"/>
+
+                        <!-- Left eye group -->
+                        <g class="eye-group eye-group-l">
+                            <ellipse cx="78" cy="96" rx="15" ry="13" fill="#f8f5f0"/>
+                            <ellipse cx="78" cy="96" rx="11" ry="11" fill="#c89438"/>
+                            <ellipse cx="78" cy="96" rx="8" ry="8" fill="#dca848"/>
+                            <ellipse cx="78" cy="96" rx="4.5" ry="6.5" fill="#1a1a1a"/>
+                            <circle class="cat-shine-lg" cx="83" cy="91" r="3.8" fill="white" opacity="0.92"/>
+                            <circle class="cat-shine-sm" cx="74" cy="100" r="2.2" fill="white" opacity="0.5"/>
+                        </g>
+
+                        <!-- Right eye group -->
+                        <g class="eye-group eye-group-r">
+                            <ellipse cx="122" cy="96" rx="15" ry="13" fill="#f8f5f0"/>
+                            <ellipse cx="122" cy="96" rx="11" ry="11" fill="#c89438"/>
+                            <ellipse cx="122" cy="96" rx="8" ry="8" fill="#dca848"/>
+                            <ellipse cx="122" cy="96" rx="4.5" ry="6.5" fill="#1a1a1a"/>
+                            <circle class="cat-shine-lg" cx="127" cy="91" r="3.8" fill="white" opacity="0.92"/>
+                            <circle class="cat-shine-sm" cx="118" cy="100" r="2.2" fill="white" opacity="0.5"/>
+                        </g>
+
+                        <!-- Happy closed eyelids (visible when sleeping) -->
+                        <path class="cat-eyelid eyelid-l" d="M63,96 Q78,87 93,96" fill="none" stroke="#a8a098" stroke-width="2.8" stroke-linecap="round"/>
+                        <path class="cat-eyelid eyelid-r" d="M107,96 Q122,87 137,96" fill="none" stroke="#a8a098" stroke-width="2.8" stroke-linecap="round"/>
+
+                        <!-- Nose -->
+                        <path d="M96,108 L100,113 L104,108Z" fill="#e8a0aa"/>
+                        <path d="M97.5,109 L100,111.5 L102.5,109" fill="#d49098" opacity="0.6"/>
+
+                        <!-- Mouths -->
+                        <path class="cat-mouth mouth-0" d="M92,117 Q96,119 100,116 Q104,119 108,117" fill="none" stroke="#a09088" stroke-width="1.6" stroke-linecap="round"/>
+                        <path class="cat-mouth mouth-1" d="M90,117 Q95,121 100,117 Q105,121 110,117" fill="none" stroke="#a09088" stroke-width="1.6" stroke-linecap="round" opacity="0"/>
+                        <path class="cat-mouth mouth-2" d="M87,118 Q93,125 100,118 Q107,125 113,118" fill="none" stroke="#a09088" stroke-width="1.8" stroke-linecap="round" opacity="0"/>
+                        <path class="cat-mouth mouth-3" d="M84,118 Q91,128 100,119 Q109,128 116,118" fill="none" stroke="#a09088" stroke-width="2" stroke-linecap="round" opacity="0"/>
+
+                        <!-- Whiskers -->
+                        <line x1="40" y1="100" x2="70" y2="103" stroke="#d8d0c6" stroke-width="1.1" opacity="0.6"/>
+                        <line x1="38" y1="108" x2="70" y2="108" stroke="#d8d0c6" stroke-width="1.1" opacity="0.65"/>
+                        <line x1="42" y1="116" x2="72" y2="112" stroke="#d8d0c6" stroke-width="1" opacity="0.55"/>
+                        <line x1="130" y1="103" x2="160" y2="100" stroke="#d8d0c6" stroke-width="1.1" opacity="0.6"/>
+                        <line x1="130" y1="108" x2="162" y2="108" stroke="#d8d0c6" stroke-width="1.1" opacity="0.65"/>
+                        <line x1="128" y1="112" x2="158" y2="116" stroke="#d8d0c6" stroke-width="1" opacity="0.55"/>
+
+                        <!-- Blush cheeks -->
+                        <ellipse class="cat-blush cat-blush-l" cx="62" cy="108" rx="11" ry="6" fill="#ffb0b0"/>
+                        <ellipse class="cat-blush cat-blush-r" cx="138" cy="108" rx="11" ry="6" fill="#ffb0b0"/>
+
+                        <!-- Zzz -->
+                        <g class="cat-zzz">
+                            <text class="z z1" x="35" y="52" font-size="22" font-weight="bold" fill="#a8a098" font-family="Georgia, serif">z</text>
+                            <text class="z z2" x="20" y="34" font-size="16" font-weight="bold" fill="#a8a098" font-family="Georgia, serif">z</text>
+                            <text class="z z3" x="8" y="20" font-size="11" font-weight="bold" fill="#a8a098" font-family="Georgia, serif">z</text>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="wire-connector"></div>
+
+            <div class="remote">
+                <div class="remote-body">
+                    <div class="remote-led-bar">
+                        <div class="remote-led" id="led1"></div>
+                        <div class="remote-led" id="led2"></div>
+                        <div class="remote-led" id="led3"></div>
+                    </div>
+                    <div class="remote-display" id="remoteDisplay">OFF</div>
+                    <button class="remote-btn power-btn" id="powerBtn" aria-label="전원">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M12 2v8"/>
+                            <circle cx="12" cy="14" r="8" stroke-dasharray="35 16" stroke-dashoffset="-8"/>
+                        </svg>
+                    </button>
+                    <div class="step-buttons">
+                        <button class="remote-btn step-btn" data-step="1" id="stepBtn1">
+                            <span class="step-num">1</span><span class="step-label">약</span>
+                        </button>
+                        <button class="remote-btn step-btn" data-step="2" id="stepBtn2">
+                            <span class="step-num">2</span><span class="step-label">중</span>
+                        </button>
+                        <button class="remote-btn step-btn" data-step="3" id="stepBtn3">
+                            <span class="step-num">3</span><span class="step-label">강</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="status-bar">
+            <div class="status-item">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="statusText">대기 중</span>
+            </div>
+        </footer>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
